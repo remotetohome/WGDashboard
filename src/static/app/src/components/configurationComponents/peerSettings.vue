@@ -31,6 +31,11 @@ export default {
 			const value = this.overridePeerSettings[key];
 			return value !== undefined && value !== null && String(value).length > 0;
 		},
+		generatePresharedKey(){
+			if (this.saving) return;
+			this.data.preshared_key = window.wireguard.generateKeypair().presharedKey;
+			this.dataChanged = true;
+		},
 		reset(){
 			if (this.selectedPeer){
 				this.data = JSON.parse(JSON.stringify(this.selectedPeer))
@@ -199,10 +204,16 @@ export default {
 									     data-bs-parent="#peerSettingsAccordion">
 										<div class="accordion-body d-flex flex-column gap-2 mb-2">
 											<div>
-												<label for="peer_preshared_key_textbox" class="form-label">
-													<small class="text-muted">
-														<LocaleText t="Pre-Shared Key"></LocaleText></small>
-												</label>
+												<div class="d-flex">
+													<label for="peer_preshared_key_textbox" class="form-label">
+														<small class="text-muted">
+															<LocaleText t="Pre-Shared Key"></LocaleText></small>
+													</label>
+													<a role="button" class="ms-auto text-decoration-none"
+													   @click="this.generatePresharedKey()">
+														<small><i class="bi bi-arrow-repeat me-1"></i><LocaleText t="Generate"></LocaleText></small>
+													</a>
+												</div>
 												<input type="text" class="form-control form-control-sm rounded-3"
 												       :disabled="this.saving"
 												       v-model="this.data.preshared_key"

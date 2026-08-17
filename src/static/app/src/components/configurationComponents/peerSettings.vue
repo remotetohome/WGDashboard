@@ -21,7 +21,16 @@ export default {
 		const dashboardConfigurationStore = DashboardConfigurationStore();
 		return {dashboardConfigurationStore}
 	},
+	computed: {
+		overridePeerSettings(){
+			return this.selectedPeer?.configuration?.Info?.OverridePeerSettings ?? {}
+		}
+	},
 	methods: {
+		overrideActive(key){
+			const value = this.overridePeerSettings[key];
+			return value !== undefined && value !== null && String(value).length > 0;
+		},
 		reset(){
 			if (this.selectedPeer){
 				this.data = JSON.parse(JSON.stringify(this.selectedPeer))
@@ -153,9 +162,14 @@ export default {
 										</code></small>
 								</label>
 								<input type="text" class="form-control form-control-sm rounded-3"
+								       :class="{overriddenInput: this.overrideActive('EndpointAllowedIPs')}"
 								       :disabled="this.saving"
 								       v-model="this.data.endpoint_allowed_ip"
 								       id="peer_endpoint_allowed_ips">
+								<div class="form-text text-warning-emphasis" v-if="this.overrideActive('EndpointAllowedIPs')">
+									<i class="bi bi-exclamation-triangle-fill me-1"></i>
+									<LocaleText t="Overridden by configuration"></LocaleText>: <samp>{{ this.overridePeerSettings.EndpointAllowedIPs }}</samp>
+								</div>
 							</div>
 							<div>
 								<label for="peer_DNS_textbox" class="form-label">
@@ -164,9 +178,14 @@ export default {
 									</small>
 								</label>
 								<input type="text" class="form-control form-control-sm rounded-3"
+								       :class="{overriddenInput: this.overrideActive('DNS')}"
 								       :disabled="this.saving"
 								       v-model="this.data.DNS"
 								       id="peer_DNS_textbox">
+								<div class="form-text text-warning-emphasis" v-if="this.overrideActive('DNS')">
+									<i class="bi bi-exclamation-triangle-fill me-1"></i>
+									<LocaleText t="Overridden by configuration"></LocaleText>: <samp>{{ this.overridePeerSettings.DNS }}</samp>
+								</div>
 							</div>
 							<div class="accordion my-3" id="peerSettingsAccordion">
 								<div class="accordion-item">
@@ -194,9 +213,14 @@ export default {
 													<LocaleText t="MTU"></LocaleText>
 												</small></label>
 												<input type="number" class="form-control form-control-sm rounded-3"
+												       :class="{overriddenInput: this.overrideActive('MTU')}"
 												       :disabled="this.saving"
 												       v-model="this.data.mtu"
 												       id="peer_mtu">
+												<div class="form-text text-warning-emphasis" v-if="this.overrideActive('MTU')">
+													<i class="bi bi-exclamation-triangle-fill me-1"></i>
+													<LocaleText t="Overridden by configuration"></LocaleText>: <samp>{{ this.overridePeerSettings.MTU }}</samp>
+												</div>
 											</div>
 											<div>
 												<label for="peer_keep_alive" class="form-label">
@@ -205,9 +229,14 @@ export default {
 													</small>
 												</label>
 												<input type="number" class="form-control form-control-sm rounded-3"
+												       :class="{overriddenInput: this.overrideActive('PersistentKeepalive')}"
 												       :disabled="this.saving"
 												       v-model="this.data.keepalive"
 												       id="peer_keep_alive">
+												<div class="form-text text-warning-emphasis" v-if="this.overrideActive('PersistentKeepalive')">
+													<i class="bi bi-exclamation-triangle-fill me-1"></i>
+													<LocaleText t="Overridden by configuration"></LocaleText>: <samp>{{ this.overridePeerSettings.PersistentKeepalive }}</samp>
+												</div>
 											</div>
 										</div>
 									</div>
@@ -270,5 +299,9 @@ export default {
 	position: absolute;
 	top: 35px;
 	right: 12px;
+}
+
+.overriddenInput{
+	opacity: 0.5;
 }
 </style>
